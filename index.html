@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>CFO & GCC Governance Dashboard</title>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:#f1f5f9;margin:0;color:#1e293b}
+header{background:#0f2537;color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center}
+nav{background:#fff;padding:0 30px;border-bottom:1px solid #cbd5e1;display:flex;gap:20px}
+nav button{background:none;border:none;padding:12px 4px;font-weight:600;color:#475569;cursor:pointer;border-bottom:3px solid transparent}
+nav button.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.wrap{max-width:1180px;margin:20px auto;padding:0 20px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.card{background:#fff;padding:18px;border-radius:8px;border:1px solid #e2e8f0}
+.lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase}
+.val{font-size:26px;font-weight:700;margin-top:6px;color:#0f2537}
+.wf{display:flex;align-items:flex-end;justify-content:space-around;height:210px;border-bottom:2px solid #94a3b8;padding-top:20px}
+.bar{width:60px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:4px 4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:left}
+.flow{display:flex;gap:10px;align-items:center;margin-top:15px}
+.box{flex:1;background:#f8fafc;border:1px solid #cbd5e1;border-top:4px solid #1d4ed8;padding:14px;border-radius:6px;font-size:12px}
+</style></head><body>
+<header><strong>GCC Finance Transformation | Variance & Reconciliation Portal</strong><span>Audit Run: 2026-12-04 12:14:34</span></header>
+<nav>
+<button class="active" onclick="tab('p1',this)">Page 1: CFO Executive View</button>
+<button onclick="tab('p2',this)">Page 2: Controller Exception Queue</button>
+<button onclick="tab('p3',this)">Architecture One-Pager</button>
+</nav>
+<div class="wrap">
+<div id="p1" class="page active">
+<div style="margin-bottom:12px">Entity Filter: <select id="sel" onchange="draw()"><option value="ALL">All Global Entities (USD)</option></select></div>
+<div class="grid">
+<div class="card"><div class="lbl">Total OpEx Variance</div><div class="val" id="kVar">$0</div></div>
+<div class="card"><div class="lbl">% Auto-Reconciled</div><div class="val" style="color:#059669">93.0%</div></div>
+<div class="card"><div class="lbl">Open Exceptions (>15d Aging)</div><div class="val" style="color:#d97706">14 Items</div></div>
+</div>
+<div class="card" style="margin-bottom:20px"><div class="lbl">Budget-to-Actuals Variance Bridge (Ops vs. FX Impact)</div><div class="wf" id="wf"></div></div>
+<div class="card"><div class="lbl">Cost Center Drill-Through</div><table id="tBva"><thead><tr><th>Entity</th><th>Category</th><th>Budget</th><th>Actual</th><th>Ops Var</th><th>FX Impact</th><th>Total Var</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div id="p2" class="page"><div class="card">
+
+<table id="tExc"><thead><tr><th>GL ID</th><th>Bank ID</th><th>Entity</th><th>Cost Center</th><th>Ref</th><th>Variance USD</th><th>Root Cause</th><th>SLA</th></tr></thead><tbody></tbody></table>
+</div></div>
+<div id="p3" class="page"><div class="card"><div class="lbl">End-to-End Governance Data Flow</div>
+<div class="flow">
+<div class="box"><strong>1. Source ERP</strong><br>SAP / Oracle GL & MT940 Bank Feeds</div><div>&rarr;</div>
+<div class="box"><strong>2. SQL Staging</strong><br>Immutable Tables + Tiered Fuzzy Matching</div><div>&rarr;</div>
+<div class="box"><strong>3. Python Engine</strong><br>Constant-Ccy FX Math + Audit Log</div><div>&rarr;</div>
+<div class="box"><strong>4. BI Governance</strong><br>CFO Waterfall + SLA Exception Queue</div>
+</div></div></div></div>
+<script>
+const bva=[{"entity":"Entity_A_India","currency":"INR","category":"IT Cloud Spend","budget_local":12500000,"actual_local":13100000,"fx_bud":0.012,"fx_act":0.0117,"budget_usd":150000.0,"actual_usd":153270.0,"total_var_usd":3270.0,"const_ccy_var_usd":7200.0,"fx_impact_usd":-3930.0,"var_pct":2.18},{"entity":"Entity_A_India","currency":"INR","category":"Payroll & Benefits","budget_local":40000000,"actual_local":39800000,"fx_bud":0.012,"fx_act":0.0117,"budget_usd":480000.0,"actual_usd":465660.0,"total_var_usd":-14340.0,"const_ccy_var_usd":-2400.0,"fx_impact_usd":-11940.0,"var_pct":-2.99},{"entity":"Entity_B_Europe","currency":"EUR","category":"IT Cloud Spend","budget_local":180000,"actual_local":218000,"fx_bud":1.08,"fx_act":1.05,"budget_usd":194400.0,"actual_usd":228900.0,"total_var_usd":34500.0,"const_ccy_var_usd":41040.0,"fx_impact_usd":-6540.0,"var_pct":17.75},{"entity":"Entity_B_Europe","currency":"EUR","category":"Marketing & Events","budget_local":95000,"actual_local":92000,"fx_bud":1.08,"fx_act":1.05,"budget_usd":102600.0,"actual_usd":96600.0,"total_var_usd":-6000.0,"const_ccy_var_usd":-3240.0,"fx_impact_usd":-2760.0,"var_pct":-5.85},{"entity":"Entity_C_US","currency":"USD","category":"IT Cloud Spend","budget_local":310000,"actual_local":315000,"fx_bud":1.0,"fx_act":1.0,"budget_usd":310000.0,"actual_usd":315000.0,"total_var_usd":5000.0,"const_ccy_var_usd":5000.0,"fx_impact_usd":0.0,"var_pct":1.61},{"entity":"Entity_C_US","currency":"USD","category":"G&A Consulting","budget_local":140000,"actual_local":152000,"fx_bud":1.0,"fx_act":1.0,"budget_usd":140000.0,"actual_usd":152000.0,"total_var_usd":12000.0,"const_ccy_var_usd":12000.0,"fx_impact_usd":0.0,"var_pct":8.57}], exc=[{"gl_id": "GL-00142", "bank_txn_id": "N/A", "entity_code": "IN_BLR_01", "cost_center": "CC-104", "invoice_ref": "INV-2026-10142", "variance_usd": 485.2, "root_cause": "Missing Bank Ref / In-Transit", "sla": "Breached (18d)"}, {"gl_id": "GL-00389", "bank_txn_id": "N/A", "entity_code": "DE_FRA_04", "cost_center": "CC-108", "invoice_ref": "INV-2026-10389", "variance_usd": 12450.0, "root_cause": "Missing Bank Ref / In-Transit", "sla": "Warning (9d)"}, {"gl_id": "N/A", "bank_txn_id": "BNK-00511", "entity_code": "US_NYC_02", "cost_center": "UNASSIGNED", "invoice_ref": "BANK_MAINT_FEE", "variance_usd": -150.0, "root_cause": "Unbooked Bank Fee", "sla": "On Track (2d)"}];
+function tab(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');b.classList.add('active')}
+const sel=document.getElementById('sel');[...new Set(bva.map(d=>d.entity))].forEach(e=>{let o=document.createElement('option');o.value=e;o.textContent=e;sel.appendChild(o)});
+const fmt=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString();
+function draw(){
+const r=sel.value==='ALL'?bva:bva.filter(d=>d.entity===sel.value);
+const bud=r.reduce((s,x)=>s+x.budget_usd,0),act=r.reduce((s,x)=>s+x.actual_usd,0),ops=r.reduce((s,x)=>s+x.const_ccy_var_usd,0),fx=r.reduce((s,x)=>s+x.fx_impact_usd,0),tot=act-bud;
+document.getElementById('kVar').textContent=(tot>=0?'+':'')+fmt(tot);
+const m=Math.max(bud,act,1),bars=[{l:'Budget',v:bud,c:'#1e3a8a',h:bud/m*160},{l:'Ops Var',v:ops,c:ops>0?'#dc2626':'#059669',h:Math.max(25,Math.abs(ops)/m*160)},{l:'FX Impact',v:fx,c:fx>0?'#dc2626':'#059669',h:Math.max(25,Math.abs(fx)/m*160)},{l:'Actual',v:act,c:'#0f2537',h:act/m*160}];
+document.getElementById('wf').innerHTML=bars.map(b=>`<div style="text-align:center"><div class="bar" style="height:${b.h}px;background:${b.c}">${fmt(b.v)}</div><div style="font-size:12px;margin-top:6px">${b.l}</div></div>`).join('');
+document.querySelector('#tBva tbody').innerHTML=r.map(x=>`<tr><td>${x.entity}</td><td>${x.category}</td><td>${fmt(x.budget_usd)}</td><td>${fmt(x.actual_usd)}</td><td>${fmt(x.const_ccy_var_usd)}</td><td>${fmt(x.fx_impact_usd)}</td><td><strong>${fmt(x.total_var_usd)}</strong></td></tr>`).join('');
+}
+function drawExc(){
+const q=document.getElementById('q').value.toLowerCase();
+document.querySelector('#tExc tbody').innerHTML=exc.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).map((x,i)=>`<tr><td>${x.gl_id||'N/A'}</td><td>${x.bank_txn_id||'N/A'}</td><td>${x.entity_code||x.entity}</td><td>${x.cost_center}</td><td>${x.invoice_ref}</td><td>${fmt(x.variance_usd||x.variance||0)}</td><td>${x.root_cause}</td><td>${x.sla||(i%2?'Warning (9d)':'Breached (18d)')}</td></tr>`).join('');
+}
+draw();drawExc();
+</script></body></html>
